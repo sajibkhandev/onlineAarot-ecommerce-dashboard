@@ -8,20 +8,29 @@ import slugify from 'react-slugify';
 
 const CreateProduct = () => {
   const [slug,setSlug]=useState("")
+  const [image,setImage]=useState("")
   
   
    const onFinish = async (values) => {
+   
+    
     
     
     let data = await axios.post("http://localhost:3000/api/v1/product/createproduct", {
       name:values.productname,
       descripation:values.productdescription,
-      image:values.image,
+      image:image,
       regulerprice:values.regularprice,
       saleprice:values.saleprice,
       slug:slug,
 
-    })
+    },
+    {
+      headers:{
+        "Content-Type":"multipart/form-data"
+      }
+    }
+  )
     if (data.data.success == "Product Created") {
      alert("Product Created")
     } else if (data.data.error == "Product Existed") {
@@ -35,8 +44,14 @@ const CreateProduct = () => {
   const onFinishFailed = (errorInfo) => {
     console.log("Failed:", errorInfo);
   };
+
+  const handleImage=(e)=>{
+    setImage(e.target.files[0]);
+    
+  }
   return (
     <Form
+     
       name="basic"
       labelCol={{ span: 8 }}
       wrapperCol={{ span: 16 }}
@@ -66,7 +81,7 @@ const CreateProduct = () => {
         label="Image"
         name="image"
         rules={[{ required: true, message: "Please input your Product Image!" }]}>
-        <Input type="file"/>
+        <Input onChange={handleImage} type="file"/>
       </Form.Item>
 
       <Form.Item
